@@ -194,6 +194,9 @@ class MainActivity : AppCompatActivity() {
             i.removeExtra("extra_autostart")
             val w = Scheduler.currentOrNext(prefs)
             if (hasMic() && !LiveState.running) RecordingService.startOrNotify(this, w.endMs, manual = false)
+            // aus dem Vollbild-Hinweis geöffnet: nach dem Start wieder in den Hintergrund
+            if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+            ui.postDelayed({ if (LiveState.running) moveTaskToBack(true) }, 2500)
         }
         if (i.getBooleanExtra("extra_sync", false)) {
             i.removeExtra("extra_sync")

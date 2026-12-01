@@ -106,7 +106,14 @@ class RecordingService : Service() {
                 startForeground(Notifications.ID_REC, n)
             }
         } catch (e: Exception) {
-            prefs.lastMessage = "Vordergrunddienst nicht startbar: ${e.message}"
+            // Android 12+: Start eines Mikrofon-Dienstes aus dem Hintergrund verweigert → Vollbild-Hinweis,
+            // der die App öffnet; dort wird die Aufnahme dann aus dem Vordergrund gestartet.
+            prefs.lastMessage = "Hintergrundstart blockiert: ${e.javaClass.simpleName}"
+            Notifications.info(
+                this, "NachtLogger: Start per Tipp nötig",
+                "Android hat den automatischen Start blockiert. Antippen startet die Nachtaufzeichnung.",
+                "extra_autostart", fullScreen = true
+            )
             stopSelf()
             return START_NOT_STICKY
         }

@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.NachtLogger" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="colorPrimary">#1E2A4A</item>
+        <item name="colorPrimaryDark">#121A30</item>
+        <item name="colorAccent">#4F8EF7</item>
+    </style>
+</resources>

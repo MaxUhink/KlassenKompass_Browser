@@ -208,6 +208,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        getSharedPreferences("nachtlogger", Context.MODE_PRIVATE).edit().putLong("lastOkStart", System.currentTimeMillis()).apply()
         ui.post(ticker)
         refreshHcStatus()
         autoStartIfInWindow()
@@ -302,13 +303,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showCrash() {
-        val c = prefs.lastCrash
+        val f = de.nachtlogger.App.crashFile(this)
+        val c = if (f.exists()) f.readText() else ""
         if (c.isEmpty()) { toast("Kein Absturz gespeichert"); return }
         AlertDialog.Builder(this).setTitle("Letzter Absturz").setMessage(c.take(1500))
             .setPositiveButton("Teilen") { _, _ ->
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, c), "Absturzprotokoll"))
             }
-            .setNeutralButton("Löschen") { _, _ -> prefs.lastCrash = "" }
+            .setNeutralButton("Löschen") { _, _ -> f.delete() }
             .setNegativeButton("Schließen", null).show()
     }
 

@@ -40,7 +40,6 @@ class Prefs(context: Context) {
     var activeEndMs: Long get() = sp.getLong("activeEnd", 0L); set(v) = sp.edit().putLong("activeEnd", v).apply()
     /** Ende des Nachtfensters, für das der Nutzer manuell gestoppt hat (kein Auto-Neustart) */
     var suppressedWindowEndMs: Long get() = sp.getLong("suppressedEnd", 0L); set(v) = sp.edit().putLong("suppressedEnd", v).apply()
-    var lastCrash: String get() = sp.getString("lastCrash", "") ?: ""; set(v) = sp.edit().putString("lastCrash", v).apply()
     var lastMessage: String get() = sp.getString("lastMsg", "") ?: ""; set(v) = sp.edit().putString("lastMsg", v).apply()
 
     fun profile() = CalibrationProfile(ambientNoiseDbFs, snoreThresholdOffsetDb, levelCalibrationOffsetDb, lastCalibratedEpochMs)

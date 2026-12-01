@@ -29,14 +29,19 @@
         android:theme="@style/Theme.NachtLogger">
 
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.LauncherActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:theme="@android:style/Theme.DeviceDefault.Light">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
 
         <!-- Health Connect verlangt eine Datenschutz-/Begründungsseite -->
         <activity

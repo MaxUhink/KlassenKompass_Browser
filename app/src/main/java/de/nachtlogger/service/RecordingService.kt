@@ -162,7 +162,7 @@ class RecordingService : Service() {
     private fun runLoop(prefs: Prefs, endMs: Long, manual: Boolean, resumeId: Long) {
         val db = AppDatabase.get(this)
         val profile = prefs.profile()
-        val opened = AudioInput.open(this, prefs.useUnprocessed)
+        val opened = AudioInput.open(this, prefs.useUnprocessed, prefs.useExternalMic)
         if (opened == null) {
             LiveState.warning = "Audio-Eingang konnte nicht geöffnet werden"
             prefs.lastMessage = LiveState.warning
@@ -186,7 +186,7 @@ class RecordingService : Service() {
             finishService()
             return
         }
-        val inputInfo = AudioInput.describeRouted(rec, opened.sourceName)
+        val inputInfo = AudioInput.describeRouted(rec, opened.sourceName, prefs.useExternalMic)
 
         val now = System.currentTimeMillis()
         val sessionId: Long

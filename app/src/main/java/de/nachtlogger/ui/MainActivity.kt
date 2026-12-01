@@ -111,6 +111,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swAuto: Switch
     private lateinit var swUnprocessed: Switch
     private lateinit var swGapAfterSnore: Switch
+    private lateinit var swExternalMic: Switch
     private val numFields = LinkedHashMap<String, EditText>()
 
     private var permLauncher: ActivityResultLauncher<Array<String>>? = null
@@ -350,7 +351,8 @@ class MainActivity : AppCompatActivity() {
         btnEndTime = btn("") { pickTime(false) }
         swUnprocessed = Switch(this@MainActivity).apply { text = "Mikrofonquelle UNPROCESSED bevorzugen (falls unterstützt)"; setOnCheckedChangeListener { _, c -> prefs.useUnprocessed = c } }
         swGapAfterSnore = Switch(this@MainActivity).apply { text = "Ruhige Intervalle nur nach Schnarchen werten"; setOnCheckedChangeListener { _, c -> prefs.gapAfterSnoreOnly = c } }
-        addView(swAuto); addView(btnStartTime); addView(btnEndTime); addView(swUnprocessed); addView(swGapAfterSnore)
+        swExternalMic = Switch(this@MainActivity).apply { text = "Externes Mikrofon bevorzugen und prüfen (optional)"; setOnCheckedChangeListener { _, c -> prefs.useExternalMic = c } }
+        addView(swAuto); addView(btnStartTime); addView(btnEndTime); addView(swExternalMic); addView(swUnprocessed); addView(swGapAfterSnore)
         addView(tv("Schwellenwerte", 18f, bold = true))
         fun row(key: String, label: String) {
             addView(tv(label, 14f))
@@ -371,6 +373,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadSettingsToUi() {
         swAuto.isChecked = prefs.autoEnabled
         swUnprocessed.isChecked = prefs.useUnprocessed
+        swExternalMic.isChecked = prefs.useExternalMic
         swGapAfterSnore.isChecked = prefs.gapAfterSnoreOnly
         btnStartTime.text = "Start: ${fmtClock(prefs.startMinutes)} Uhr"
         btnEndTime.text = "Ende: ${fmtClock(prefs.endMinutes)} Uhr"
@@ -442,7 +445,7 @@ class MainActivity : AppCompatActivity() {
             btnToggle.text = "Manuell starten"
         }
         val warn = if (LiveState.warning.isNotEmpty()) "\n⚠ ${LiveState.warning}" else ""
-        tvInput.text = "Audio-Eingang: " + (if (LiveState.running && LiveState.input.isNotEmpty()) LiveState.input else AudioInput.describeAvailable(this)) + warn
+        tvInput.text = "Audio-Eingang: " + (if (LiveState.running && LiveState.input.isNotEmpty()) LiveState.input else AudioInput.describeAvailable(this, prefs.useExternalMic)) + warn
         val cp = prefs.profile()
         tvCalStatus.text = if (cp.lastCalibratedEpochMs == 0L) "Kalibrierung: noch nie durchgeführt – bitte kalibrieren!"
         else "Kalibrierung: ${timeFmt.format(Date(cp.lastCalibratedEpochMs))}" + if (prefs.calibrationDue(now)) " – FÄLLIG" else " – aktuell"
@@ -464,7 +467,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.MANUFACTURER.equals("xiaomi", true) || Build.MANUFACTURER.equals("redmi", true) || Build.BRAND.equals("redmi", true)) {
             sb.append("ℹ MIUI: bitte „Autostart“ erlauben, Akkusparer auf „Keine Einschränkungen“ stellen und die App im Task-Manager sperren (Schloss).\n")
         }
-        sb.append("ℹ Smartphone dauerhaft am Netzteil lassen. Der Wecker-Alarm startet die Aufnahme zur eingestellten Zeit.")
+        sb.append("ℹ Smartphone dauerhaft am Netzteil lassen, Mikrofon-Öffnung nicht abdecken. Der Wecker-Alarm startet die Aufnahme zur eingestellten Zeit.")
         return sb.toString()
     }
 
@@ -509,7 +512,7 @@ class MainActivity : AppCompatActivity() {
         calibrating = true
         tvCalResult.text = "Messung läuft …"
         thread(name = "calibration") {
-            val m = Calibrator.measure(this, seconds, prefs.useUnprocessed) { p -> runOnUiThread { calProgress.progress = p } }
+            val m = Calibrator.measure(this, seconds, prefs.useUnprocessed, prefs.useExternalMic) { p -> runOnUiThread { calProgress.progress = p } }
             runOnUiThread {
                 calibrating = false
                 calProgress.progress = 0

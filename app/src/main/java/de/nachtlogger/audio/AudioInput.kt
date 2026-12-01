@@ -34,7 +34,8 @@ object AudioInput {
     }
 
     /** Kurzbeschreibung für die Statusanzeige (vor Aufnahmebeginn). */
-    fun describeAvailable(ctx: Context): String {
+    fun describeAvailable(ctx: Context, useExternal: Boolean): String {
+        if (!useExternal) return "Internes Mikrofon (Prüfung auf externes Mikrofon ist aus)"
         if (Build.VERSION.SDK_INT < 23) return "Eingangswahl erst ab Android 6 prüfbar – Standard-Mikrofon"
         val ext = findExternalMic(ctx)
         return if (ext != null) "Externes Mikrofon erkannt: ${typeName(ext.type)}"
@@ -51,7 +52,7 @@ object AudioInput {
 
     /** Erstellt einen AudioRecord (UNPROCESSED falls gewünscht+unterstützt, sonst MIC) und setzt das externe Mikrofon als Wunschgerät. */
     @Suppress("MissingPermission")
-    fun open(ctx: Context, preferUnprocessed: Boolean): Opened? {
+    fun open(ctx: Context, preferUnprocessed: Boolean, preferExternal: Boolean): Opened? {
         val minBuf = AudioRecord.getMinBufferSize(
             Audio.SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
         )
@@ -68,7 +69,7 @@ object AudioInput {
                     src, Audio.SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufSize
                 )
                 if (rec.state == AudioRecord.STATE_INITIALIZED) {
-                    if (Build.VERSION.SDK_INT >= 23) {
+                    if (preferExternal && Build.VERSION.SDK_INT >= 23) {
                         findExternalMic(ctx)?.let { rec.setPreferredDevice(it) }
                     }
                     return Opened(rec, name)
@@ -81,13 +82,13 @@ object AudioInput {
     }
 
     /** Nach startRecording(): tatsächlich genutzter Eingang. */
-    fun describeRouted(rec: AudioRecord, source: String): String {
+    fun describeRouted(rec: AudioRecord, source: String, checkExternal: Boolean): String {
         if (Build.VERSION.SDK_INT >= 24) {
             val d = rec.routedDevice
             if (d != null) {
                 val ext = d.type in externalTypes
-                return (if (ext) "Externes Mikrofon aktiv: " else "ACHTUNG internes/anderes Mikrofon: ") +
-                    typeName(d.type) + " · Quelle $source"
+                val prefix = if (ext) "Externes Mikrofon aktiv: " else if (checkExternal) "ACHTUNG internes/anderes Mikrofon: " else "Mikrofon: "
+                return prefix + typeName(d.type) + " · Quelle $source"
             }
         }
         return "Eingang unbekannt · Quelle $source"

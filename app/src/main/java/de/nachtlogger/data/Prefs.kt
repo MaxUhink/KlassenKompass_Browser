@@ -19,6 +19,8 @@ class Prefs(context: Context) {
     var endMinutes: Int get() = sp.getInt("endMin", 8 * 60); set(v) = sp.edit().putInt("endMin", v).apply()
     var autoEnabled: Boolean get() = sp.getBoolean("auto", true); set(v) = sp.edit().putBoolean("auto", v).apply()
     var useUnprocessed: Boolean get() = sp.getBoolean("unprocessed", true); set(v) = sp.edit().putBoolean("unprocessed", v).apply()
+    /** Optional: externes (kabelgebundenes) Mikrofon bevorzugen und prüfen. Standard: aus (internes Mikrofon). */
+    var useExternalMic: Boolean get() = sp.getBoolean("externalMic", false); set(v) = sp.edit().putBoolean("externalMic", v).apply()
     var gapAfterSnoreOnly: Boolean get() = sp.getBoolean("gapAfterSnore", true); set(v) = sp.edit().putBoolean("gapAfterSnore", v).apply()
 
     var minSnoreMs: Long get() = sp.getLong("minSnoreMs", 400); set(v) = sp.edit().putLong("minSnoreMs", v).apply()

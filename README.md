@@ -16,7 +16,7 @@ echo "sdk.dir=/pfad/zum/android-sdk" > local.properties
 ## Einrichtung am Redmi
 1. App installieren, Mikrofon- und Benachrichtigungs-Berechtigung erteilen.
 2. Status-Tab: „Akku-Optimierung ausschalten“, „Autostart“ (MIUI) erlauben, Akkusparer auf „Keine Einschränkungen“, App im Task-Manager sperren.
-3. Externes TRRS-Mikrofon einstecken, Statuszeile „Externes Mikrofon erkannt“ prüfen.
+3. Standard: internes Mikrofon. Optional (Einstellungen): „Externes Mikrofon bevorzugen und prüfen“ aktivieren, sobald ein TRRS-Mikrofon vorhanden ist.
 4. Kalibrieren (Umgebungsrauschen, optional Referenzpegel).
 5. „Health Connect verbinden“ (Withings-App muss in Health Connect schreiben dürfen).
 6. Handy ans Netzteil. Automatik: 22:00–08:00 (änderbar).

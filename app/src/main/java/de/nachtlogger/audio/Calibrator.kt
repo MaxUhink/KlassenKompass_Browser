@@ -8,8 +8,8 @@ object Calibrator {
 
     class Measurement(val levels: List<Double>, val inputInfo: String)
 
-    fun measure(ctx: Context, seconds: Int, preferUnprocessed: Boolean, onProgress: (Int) -> Unit): Measurement? {
-        val opened = AudioInput.open(ctx, preferUnprocessed) ?: return null
+    fun measure(ctx: Context, seconds: Int, preferUnprocessed: Boolean, preferExternal: Boolean, onProgress: (Int) -> Unit): Measurement? {
+        val opened = AudioInput.open(ctx, preferUnprocessed, preferExternal) ?: return null
         val rec = opened.record
         val analyzer = FrameAnalyzer()
         val buf = ShortArray(Audio.FRAME_SIZE)
@@ -17,7 +17,7 @@ object Calibrator {
         try {
             rec.startRecording()
             if (rec.recordingState != AudioRecord.RECORDSTATE_RECORDING) return null
-            val info = AudioInput.describeRouted(rec, opened.sourceName)
+            val info = AudioInput.describeRouted(rec, opened.sourceName, preferExternal)
             val frames = seconds * 1000 / Audio.FRAME_MS.toInt()
             var got = 0
             while (got < frames) {

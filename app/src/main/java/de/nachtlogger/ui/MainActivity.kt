@@ -298,6 +298,18 @@ class MainActivity : AppCompatActivity() {
         addView(btn("Autostart-Einstellung (MIUI/Xiaomi)") { openAutostartSettings() })
         addView(btn("Benachrichtigungs-Einstellungen") { openNotificationSettings() })
         addView(btn("Health Connect verbinden") { requestHcPermissions() })
+        addView(btn("Letzten Absturz anzeigen/teilen") { showCrash() })
+    }
+
+    private fun showCrash() {
+        val c = prefs.lastCrash
+        if (c.isEmpty()) { toast("Kein Absturz gespeichert"); return }
+        AlertDialog.Builder(this).setTitle("Letzter Absturz").setMessage(c.take(1500))
+            .setPositiveButton("Teilen") { _, _ ->
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, c), "Absturzprotokoll"))
+            }
+            .setNeutralButton("Löschen") { _, _ -> prefs.lastCrash = "" }
+            .setNegativeButton("Schließen", null).show()
     }
 
     private fun buildEval(): LinearLayout = vbox().apply {

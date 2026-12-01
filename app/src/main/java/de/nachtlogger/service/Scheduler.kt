@@ -71,13 +71,26 @@ object Scheduler {
             ctx, 9, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        // setAlarmClock: exakt, Doze-fest, keine Sonderberechtigung nötig
-        if (now < w.startMs) {
-            am.setAlarmClock(AlarmManager.AlarmClockInfo(w.startMs, show), pi(ctx, ACTION_START, 1, w.endMs))
+        // setAlarmClock: exakt und Doze-fest. Ab Android 12 evtl. SCHEDULE_EXACT_ALARM nötig → Fallback auf ungenauen Alarm.
+        if (now < w.startMs) setSafely(ctx, am, w.startMs, show, pi(ctx, ACTION_START, 1, w.endMs))
+        setSafely(ctx, am, w.endMs, show, pi(ctx, ACTION_STOP, 2, w.endMs))
+        try {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, w.endMs + MORNING_DELAY_MS, pi(ctx, ACTION_MORNING, 3, w.endMs))
+        } catch (e: Exception) {
+            prefs.lastMessage = "Alarm (Morgen) nicht setzbar: ${e.javaClass.simpleName}"
         }
-        am.setAlarmClock(AlarmManager.AlarmClockInfo(w.endMs, show), pi(ctx, ACTION_STOP, 2, w.endMs))
-        am.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP, w.endMs + MORNING_DELAY_MS, pi(ctx, ACTION_MORNING, 3, w.endMs)
-        )
+    }
+
+    private fun setSafely(ctx: Context, am: AlarmManager, whenMs: Long, show: PendingIntent, op: PendingIntent) {
+        try {
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(whenMs, show), op)
+        } catch (e: Exception) {
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, op)
+                Prefs(ctx).lastMessage = "Exakter Alarm nicht erlaubt – ungenauer Alarm genutzt (Einstellungen → Alarme & Erinnerungen erlauben)"
+            } catch (e2: Exception) {
+                Prefs(ctx).lastMessage = "Alarm nicht setzbar: ${e2.javaClass.simpleName}"
+            }
+        }
     }
 }
